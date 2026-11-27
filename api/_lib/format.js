@@ -125,6 +125,7 @@ function card(r, site, opt) {
   if (r.links && r.links.tg) so.push({ text: "✈️ Telegram", url: r.links.tg });
   if (r.links && r.links.dc) so.push({ text: "💬 Discord", url: r.links.dc });
   if (so.length) rows.splice(1, 0, so);
+  const cm = require("./coinmath").scanButton(r); if (cm) rows.push([cm]); // CoinMath calculator, prefilled with this token
   return { text: L.join("\n"), reply_markup: { inline_keyboard: rows } };
 }
 
@@ -167,6 +168,7 @@ const HELP = [
   "/boost &lt;address&gt; [hours] – put a token on top of CBL Trending (admins)",
   "/game – 🪐 play Degen Galaxy, win SOL",
   "/mintmelt – 🫠 launch a BNB Chain token on MintMelt",
+  "/liq &lt;entry&gt; &lt;leverage&gt; [long|short] – liquidation price · /dca &lt;amount&gt; &lt;price1&gt; &lt;price2&gt;… – average entry (CoinMath)",
   "/help",
   "",
   "In groups I also scan any contract address posted in chat.",

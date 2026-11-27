@@ -61,6 +61,7 @@ const HOME_KB = [
   [{ text: "👥 Copy trade", callback_data: "TC" }, { text: "🔔 Alerts", callback_data: "TL" }, { text: "⭐ Points", callback_data: "TP" }],
   [{ text: "🤝 Referrals", callback_data: "TR" }, { text: "❓ Help", callback_data: "TH" }, { text: "🔄 Refresh", callback_data: "Tm" }],
   ...require("./promo").rows(), // promos (PROMO_* / MINTMELT_* env)
+  ...[require("./coinmath").menuRow()].filter(Boolean), // CoinMath calculators (COINMATH_* env)
 ];
 async function menuMsg(row) {
   const st = T.settings(row);
