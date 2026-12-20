@@ -123,6 +123,18 @@ async function runScan(caIn, selIn, opts) {
       j(`https://api.rugcheck.xyz/v1/tokens/${ca}/report/summary`).catch(() => null),
       opts.noDeep ? null : deepSol(ca).catch(() => null),
     ]);
+    // PumpSwap LP burned at migration: RugCheck often reads 0% locked. Check the chain and override when it decodes.
+    if (pair && /pumpswap/i.test(pair.dexId || "") && pair.pairAddress && pair.baseToken && pair.quoteToken) {
+      const lp = await Promise.race([
+        require("./lpcheck").lpCheck((m, p) => require("./trade")._.srpc(m, p, 4000), pair.pairAddress, pair.baseToken.address, pair.quoteToken.address),
+        new Promise((ok) => setTimeout(() => ok(null), 5000)),
+      ]).catch(() => null);
+      if (lp) {
+        rc = Object.assign({}, rc || {}, { lpLockedPct: lp.safePct, lpDetail: `On-chain: ${lp.burnedPct.toFixed(0)}% of LP burned, ${lp.lockedPct.toFixed(0)}% in lockers`, lpOnchain: true });
+        rc.risks = ((rc.risks) || []).filter((r) => !/lp\s+unlocked|liquidity.*(locked|burn)/i.test(r.name || ""));
+        sources.lp = true;
+      }
+    }
   }
   sources.goplus = !!(gp && Object.keys(gp).length);
   sources.honeypot = !!hp;

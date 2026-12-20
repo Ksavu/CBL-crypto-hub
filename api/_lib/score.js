@@ -28,7 +28,7 @@ function analyze(i) {
       if (bc) add("info", `Still on the ${pad} bonding curve`, "No normal liquidity pool yet, so LP lock does not apply. Risk is in the holders and the deployer.");
       else if (typeof rc.lpLockedPct === "number")
         add(rc.lpLockedPct >= 90 ? "ok" : rc.lpLockedPct >= 50 ? "medium" : "high",
-          `${rc.lpLockedPct.toFixed(0)}% of liquidity locked or burned`);
+          `${rc.lpLockedPct.toFixed(0)}% of liquidity locked or burned`, rc.lpDetail);
     }
   }
   if (i.deep) deepChecks(i.deep, add);
