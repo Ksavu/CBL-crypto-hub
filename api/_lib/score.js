@@ -45,6 +45,11 @@ function analyze(i) {
   // Chains without GoPlus coverage: mint, blacklist and hidden-owner flags can't be checked, so never present a top score.
   const limited = kind === "evm" && !["ethereum", "bsc", "base"].includes(i.chain);
   if (limited && hasSec) add("info", "Limited coverage on this chain", "Mint, blacklist, pause and hidden-owner functions could not be checked automatically. Verify the contract yourself.");
+  // Drop RugCheck flags that our own on-chain checks contradict.
+  const drop = new Set();
+  if (R.some((r) => r.sev === "ok" && /^Largest real wallet holds/.test(r.title))) drop.add("single holder ownership"); // RugCheck counts the pool as a holder
+  if (i.rc && i.rc.lpOnchain && i.rc.lpLockedPct >= 90) drop.add("low amount of lp providers"); // LP burned or locked: nobody can pull it
+  for (let k = R.length - 1; k >= 0; k--) if (drop.has(R[k].title.toLowerCase())) R.splice(k, 1);
   let score = 100;
   for (const r of R) score -= PTS[r.sev] || 0;
   const critical = R.some((r) => r.sev === "critical");
