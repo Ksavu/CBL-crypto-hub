@@ -122,6 +122,16 @@ async function positionsMsg(uid) {
   return { text: L.join("\n"), reply_markup: { inline_keyboard: kb } };
 }
 
+// Token risk line for the trade panel: CBL score, verdict and the top flags (same scan as the web app and /scan).
+async function riskLines(c, ca) {
+  const sc = await require("./scanner").runScan(ca, T.CH[c].key, { noDeep: true }).catch(() => null);
+  if (!sc || typeof sc.score !== "number") return [];
+  const top = (sc.reasons || []).filter((r) => r.sev === "critical" || r.sev === "high" || r.sev === "medium").slice(0, 3);
+  const out = [`🛡 Risk: ${sc.score}/100 · ${esc(sc.verdict || "")}`];
+  for (const r of top) out.push(`  • ${esc(r.title)}`);
+  return out;
+}
+
 async function panelMsg(uid, c, ca, head) {
   const row = await T.getRow(uid), st = T.settings(row), [p, bal] = await Promise.all([T.tokenView(uid, c, ca).catch(() => null), T.nativeBal(row, c).catch(() => null)]);
   const cv = c === "b" || c === "r" ? await T.curveOf(c, ca) : null;
@@ -129,6 +139,7 @@ async function panelMsg(uid, c, ca, head) {
   if (head) L.push(head, "");
   L.push(`🪙 <b>${esc((p && p.sym) || shortA(ca))}</b> · ${T.CH[c].name}${cv ? ` · 🎢 ${cv.pad} curve` : ""}`, `<code>${ca}</code>`);
   if (p && p.priceUsd) L.push(`Price: $${p.priceUsd.toPrecision(4)}`);
+  L.push(...(await riskLines(c, ca)));
   L.push(`Wallet: ${bal == null ? "?" : fmt(bal, c)} ${nat(c)}`);
   if (p && p.raw > 0n) L.push(`Holding: ${big(p.raw, p.dec)}${p.valueUsd ? ` ≈ ${usd(p.valueUsd)} (${n2(p.valueNat)} ${nat(c)})` : ""}`);
   if (p && p.pnlNat != null) L.push(`PnL: ${pnlTxt(p, c)}`);
