@@ -2,3 +2,6 @@
 *.keystore
 signing-key-info.txt
 Readme.html
+
+*.patch
+test-lp.js
